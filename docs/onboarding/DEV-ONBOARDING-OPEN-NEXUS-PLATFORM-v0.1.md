@@ -2,8 +2,8 @@
 
 ```text
 Document class:  ONBOARDING / TECHNICAL CONTEXT
-Audience:        Sviluppatore platform (TypeScript, Vue.js, FastAPI)
-Version:         0.1 — draft per review
+Audience:        Sviluppatore platform (TypeScript, Astro + React, FastAPI)
+Version:         0.1 — draft per review (rev 2026-11-30: FE stack = Astro + React; §3 riformulato — dove si potrebbe intervenire; correzione Owner)
 Date:            2026-11-05
 Authority:       contesto tecnico; le decisioni di scope restano Owner/Peer
 ```
@@ -25,7 +25,7 @@ FOUNDATION        contratti di application/pagine/content — produce PageData
    ↓
 BACKEND           FastAPI · PostgreSQL · S3      ← authority API + persistenza
    ↓  PageData + OpenAPI
-ASSISTANT (Roy)   Vue/TypeScript — interfaccia utente
+ASSISTANT (Roy)   Astro + React — interfaccia utente
 SUPER AGENT       producer/worker in parallelo a Roy — produce artefatti verificabili
    ·  ·  ·
 CONTROL PLANE     (CLI + Project Management: orchestrazione, receipt, gate Git)
@@ -67,11 +67,11 @@ Se una task che ti viene assegnata sembra richiedere di violarne una: **STOP**, 
 
 ### Frontend
 
-- **TypeScript + Vue** (SPA), parla col backend solo via contratto OpenAPI.
+- **Astro + React** (TypeScript), parla col backend solo via contratto OpenAPI.
 - Renderizza **PageData**.
 - Stato osservato del checkout Assistant attuale (Debian): TypeScript con struttura
   `src/pages/` e API route locali (`src/pages/api/v1/assistant/`), client `src/api/*`.
-  Il target della tua entry è la SPA Vue + backend FastAPI dedicato: **la riconciliazione
+  Il target della tua entry è la UI Astro + React + backend FastAPI dedicato: **la riconciliazione
   tra i due stati è esplicitamente parte delle tue prime task** (vedi §6, T5).
 
 ### Regole d'ambiente
@@ -82,13 +82,13 @@ Se una task che ti viene assegnata sembra richiedere di violarne una: **STOP**, 
 
 ---
 
-## 3. Dovi mettere le mani / dove no (lane ownership)
+## 3. Dove si potrebbe intervenire (lane ownership)
 
-**Possiedi:**
+**Zona di intervento:**
 - Assistant (Roy): UX, proiezioni consumer, rendering delle risposte, stato di interazione
 - Backend: endpoint API, persistenza, storage adapter, migrations
 
-**Non possiedi (e non modifichi senza escalation):**
+**Fuori zona — intervento solo con escalation:**
 - Kernel Foundation (path protetti — elenco nel repo): solo RFC + gate Owner
 - Autorità agenti, dispatch, release, promotion
 - Contratti cross-progetto: un contratto nuovo è un'**escalation con decisione minima**, non una PR
@@ -163,10 +163,10 @@ Nessuna task senza scope; nessuna consegna senza verifica.
 
 ### T3 — Nomi leggibili da receipt
 - Ricostruzione del nome umano leggibile dai dati del receipt (oggi: ID opachi).
-- Vue: rendering del nome nel contesto Roy.
+- React (Astro): rendering del nome nel contesto Roy.
 
 ### T4 — Compatibilità `.env`
-- Contratto locale documentato: variabili, formati, preload senza rompere FastAPI né Vue.
+- Contratto locale documentato: variabili, formati, preload senza rompere FastAPI né Astro/React.
 - `.env.example` nel repo (senza valori) + nota nella doc.
 
 ### T5 — Riconciliazione superficie API di Roy

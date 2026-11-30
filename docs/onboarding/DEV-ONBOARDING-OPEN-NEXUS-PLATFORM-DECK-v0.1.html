@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Nexus Platform — Onboarding tecnico</title>
+<style>
+  :root{
+    --lacquer:      oklch(7% 0.006 95);
+    --lacquer-deep: oklch(4% 0.004 95);
+    --panel:        oklch(11% 0.006 95);
+    --panel-2:      oklch(15% 0.008 95);
+    --champagne:    oklch(91% 0 0);
+    --warm:         oklch(88% 0 0);
+    --muted:        oklch(72% 0 0);
+    --faint:        oklch(62% 0 0);
+    --gold:         oklch(84% 0.19 80.46);
+    --gold-rich:    oklch(77% 0.13 82);
+    --gold-deep:    oklch(61% 0.085 78);
+    --patina:       oklch(70% 0.12 188);
+    --patina-text:  oklch(76% 0.088 190);
+    --ink:          oklch(14% 0.018 95);
+    --rule:         oklch(78% 0 0 / 0.16);
+    --rule-gold:    oklch(74% 0.09 82 / 0.55);
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --mono: ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    background:var(--lacquer-deep);
+    font-family:var(--sans);
+    color:var(--warm);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .viewport{ position:fixed; inset:0; display:grid; place-items:center; overflow:hidden; }
+  #stage{
+    width:1280px; height:720px;
+    position:relative; flex:none;
+    background:var(--lacquer);
+    transform-origin:center center;
+    box-shadow:0 0 120px oklch(0% 0 0 / 0.6);
+  }
+  #progress{ position:absolute; top:0; left:0; height:2px; width:0; background:var(--gold-rich); z-index:50; }
+
+  /* ---------- slide base ---------- */
+  .slide{
+    position:absolute; inset:0;
+    padding:58px 88px 54px;
+    display:flex; flex-direction:column;
+    opacity:0; visibility:hidden;
+    transform:translateY(14px);
+    transition:opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+  }
+  .slide.active{
+    opacity:1; visibility:visible; transform:translateY(0);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .kicker{
+    font-family:var(--mono);
+    font-size:11px; letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--gold);
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:16px;
+  }
+  .kicker::before{ content:""; width:26px; height:1px; background:var(--rule-gold); flex:none; }
+  h1{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:40px; line-height:1.1;
+    color:var(--champagne);
+    letter-spacing:-0.01em;
+    margin-bottom:6px;
+  }
+  .lead{ font-size:17.5px; line-height:1.6; color:var(--warm); max-width:660px; }
+  .lead strong{ color:var(--champagne); font-weight:600; }
+  .lead em{ color:var(--gold); font-style:normal; font-weight:600; }
+  .sub{ font-size:14.5px; color:var(--muted); line-height:1.5; margin-top:4px; max-width:820px; }
+  .body-area{ flex:1; display:flex; flex-direction:column; justify-content:center; min-height:0; }
+
+  .chrome{
+    position:absolute; left:88px; right:88px; bottom:24px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:10.5px; letter-spacing:0.14em;
+    color:var(--faint); text-transform:uppercase;
+    pointer-events:none;
+  }
+
+  /* ---------- primitives ---------- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--rule);
+    border-radius:8px;
+    padding:20px 24px;
+  }
+  .panel h3{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--gold); font-weight:500;
+    margin-bottom:10px;
+  }
+  .panel.muted h3{ color:var(--muted); }
+  .panel.dashed{ border-style:dashed; }
+  .tag{
+    font-family:var(--mono); font-size:9.5px; letter-spacing:0.14em; text-transform:uppercase;
+    padding:3px 8px; border-radius:4px; border:1px solid var(--gold-deep);
+    color:var(--gold); white-space:nowrap;
+  }
+  .tag.patina{ border-color:var(--patina); color:var(--patina-text); }
+  .tag.ink{ background:var(--gold); border-color:var(--gold); color:var(--ink); font-weight:700; }
+  .mono{ font-family:var(--mono); }
+  .faint{ color:var(--faint); }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{
+    font-family:var(--mono); font-size:10px; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--muted); font-weight:500; text-align:left;
+    padding:8px 12px 8px 0; border-bottom:1px solid var(--rule-gold);
+  }
+  td{
+    font-size:14px; line-height:1.45; color:var(--warm);
+    padding:9px 12px 9px 0; border-bottom:1px solid var(--rule);
+    vertical-align:top;
+  }
+  tr:last-child td{ border-bottom:none; }
+  td strong{ color:var(--champagne); font-weight:600; }
+  td .mono{ font-size:12.5px; }
+
+  pre.code{
+    background:var(--lacquer-deep);
+    border:1px solid var(--rule);
+    border-left:2px solid var(--gold-deep);
+    border-radius:6px;
+    padding:14px 20px;
+    font-family:var(--mono); font-size:12.5px; line-height:1.7;
+    color:var(--warm);
+    overflow:hidden;
+  }
+  pre.code .c{ color:var(--faint); }
+
+  .rule-list{ list-style:none; }
+  .rule-list li{
+    display:flex; gap:16px; align-items:baseline;
+    padding:9px 0; border-bottom:1px solid var(--rule);
+    font-size:15px; line-height:1.5;
+  }
+  .rule-list li:last-child{ border-bottom:none; }
+  .rule-list .n{ font-family:var(--mono); font-size:12px; color:var(--gold); flex:none; width:22px; }
+  .rule-list strong{ color:var(--champagne); font-weight:600; }
+
+  .quote{
+    font-family:var(--serif); font-style:italic;
+    font-size:18px; line-height:1.5; color:var(--champagne);
+    border-left:2px solid var(--gold-deep);
+    padding:4px 0 4px 20px;
+  }
+
+  /* ---------- cover ---------- */
+  #s-cover{ justify-content:center; align-items:center; text-align:center; padding:0; }
+  #s-cover .frame{ position:absolute; inset:26px; border:1px solid var(--rule); pointer-events:none; }
+  #s-cover .glow{
+    position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(900px 420px at 50% -8%, oklch(84% 0.19 80.46 / 0.07), transparent 70%);
+  }
+  #s-cover .kicker{ justify-content:center; margin-bottom:30px; }
+  #s-cover .kicker::before{ display:none; }
+  #s-cover h1.title{ font-size:84px; font-weight:500; color:var(--champagne); letter-spacing:-0.015em; line-height:1.02; }
+  #s-cover h1.title .nexus{ color:var(--gold); }
+  #s-cover .rule{ width:120px; height:1px; background:var(--rule-gold); margin:32px auto 28px; }
+  #s-cover .subtitle{ font-size:19px; color:var(--warm); font-weight:400; }
+  #s-cover .stack{ margin-top:14px; font-family:var(--mono); font-size:12.5px; letter-spacing:0.1em; color:var(--muted); }
+  #s-cover .stack b{ color:var(--patina-text); font-weight:500; }
+  #s-cover .meta{
+    position:absolute; bottom:52px; left:0; right:0;
+    font-family:var(--mono); font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--faint);
+  }
+  #s-cover .hint{
+    position:absolute; bottom:30px; left:0; right:0;
+    font-family:var(--mono); font-size:10px; letter-spacing:0.12em;
+    color:var(--faint); opacity:0.75;
+  }
+  .glyph{ margin-bottom:26px; }
+
+  /* ---------- stack bands ---------- */
+  .stack-wrap{ display:grid; grid-template-columns:1fr 284px; gap:24px; align-items:stretch; }
+  .bands{ display:flex; flex-direction:column; gap:10px; justify-content:center; }
+  .band{
+    display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:baseline;
+    background:var(--panel);
+    border:1px solid var(--rule);
+    border-radius:6px;
+    padding:14px 20px;
+  }
+  .band .b-name{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:0.14em;
+    color:var(--champagne); font-weight:700;
+  }
+  .band .b-desc{ font-size:13.5px; color:var(--muted); line-height:1.45; }
+  .band .b-desc b{ color:var(--warm); font-weight:600; }
+  .band.experience{ border-top:2px solid var(--gold-deep); }
+  .band.experience .b-name{ color:var(--gold); }
+  .band.foundation .b-name{ color:var(--gold); }
+  .band.sources{ background:transparent; border-style:dashed; }
+  .band.sources .b-name{ color:var(--muted); font-weight:500; }
+  .control-plane{
+    border:1px dashed oklch(70% 0.12 188 / 0.5);
+    border-radius:8px;
+    background:oklch(70% 0.12 188 / 0.05);
+    padding:24px 20px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .control-plane .l-name{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.14em;
+    color:var(--patina-text); font-weight:700;
+  }
+  .control-plane .l-desc{ font-size:13px; color:var(--muted); margin-top:10px; line-height:1.55; }
+  .control-plane .note{
+    margin-top:16px; padding-top:14px; border-top:1px dashed var(--rule);
+    font-size:12px; color:var(--faint); line-height:1.5;
+  }
+  .stack-caption{
+    margin-top:14px;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:0.05em; color:var(--faint);
+  }
+
+  /* ---------- statements ---------- */
+  .duo-cards{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .statement{
+    background:var(--panel); border:1px solid var(--rule); border-top:2px solid var(--gold-deep);
+    border-radius:8px; padding:26px 28px 22px;
+  }
+  .statement .s-quote{ font-family:var(--serif); font-size:22px; line-height:1.35; color:var(--champagne); font-style:italic; }
+  .statement .s-body{ margin-top:13px; font-size:14.5px; line-height:1.55; color:var(--muted); }
+  .statement .s-body b{ color:var(--champagne); font-weight:600; }
+  .flowline{
+    margin-top:26px;
+    font-family:var(--mono); font-size:12.5px; letter-spacing:0.08em;
+    color:var(--faint); text-align:center;
+  }
+  .flowline b{ color:var(--gold); font-weight:500; }
+
+  /* ---------- faces (Roy / Super Agent) ---------- */
+  .face{
+    background:var(--panel); border:1px solid var(--rule);
+    border-radius:8px; padding:24px 26px;
+    display:flex; flex-direction:column;
+  }
+  .face .f-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .face .f-name{ font-family:var(--serif); font-size:24px; color:var(--champagne); }
+  .face .f-body{ font-size:14.5px; line-height:1.6; color:var(--muted); }
+  .face .f-body b{ color:var(--warm); font-weight:600; }
+  .face.roy{ border-top:2px solid var(--gold-deep); }
+
+  /* ---------- verification chain ---------- */
+  .chain{ display:flex; align-items:center; justify-content:center; gap:16px; margin:20px 0 8px; }
+  .chain .node{
+    border:1px solid var(--rule); border-radius:6px; background:var(--panel);
+    padding:10px 18px;
+    font-family:var(--mono); font-size:12px; letter-spacing:0.08em; color:var(--warm);
+  }
+  .chain .node.last{ border-color:var(--rule-gold); color:var(--gold); }
+  .chain .neq{ font-family:var(--serif); font-size:26px; color:var(--gold-rich); }
+  .chain-caption{ text-align:center; font-size:13px; color:var(--muted); margin-bottom:16px; }
+
+  /* ---------- tasks ---------- */
+  .task{
+    display:grid; grid-template-columns:52px 236px 1fr; gap:16px; align-items:baseline;
+    padding:10px 0; border-bottom:1px solid var(--rule);
+  }
+  .task:last-of-type{ border-bottom:none; }
+  .task .t-id{ font-family:var(--mono); font-size:14px; color:var(--gold); font-weight:700; }
+  .task .t-name{ font-size:15px; font-weight:600; color:var(--champagne); line-height:1.35; }
+  .task .t-desc{ font-size:13.5px; line-height:1.5; color:var(--muted); }
+  .task .t-desc .mono{ font-size:12px; color:var(--patina-text); }
+  .task-note{ margin-top:12px; font-size:13px; color:var(--faint); border-top:1px solid var(--rule); padding-top:11px; }
+  .task-note b{ color:var(--muted); font-weight:500; }
+
+  /* ---------- closing ---------- */
+  .triad{ display:flex; flex-direction:column; gap:12px; margin:6px 0 26px; max-width:840px; }
+  .triad .t{ font-family:var(--serif); font-size:32px; color:var(--champagne); display:flex; align-items:baseline; gap:20px; }
+  .triad .t .n{ font-family:var(--mono); font-size:13px; color:var(--gold); flex:none; width:24px; }
+  .triad .t:first-child{ font-size:42px; }
+  .closing-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .closing-grid .panel{ padding:16px 22px; }
+  .closing-grid .panel p{ font-size:13.5px; line-height:1.6; color:var(--warm); }
+  .closing-grid .panel .mono{ font-size:12px; color:var(--patina-text); }
+  .big-ask{ margin-top:auto; font-family:var(--serif); font-style:italic; font-size:26px; color:var(--gold); }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div id="stage">
+    <div id="progress"></div>
+
+    <!-- ============ COVER ============ -->
+    <section class="slide active" id="s-cover">
+      <div class="glow"></div>
+      <div class="frame"></div>
+      <div class="kicker">Nexus Lab · Onboarding tecnico</div>
+      <svg class="glyph" width="92" height="46" viewBox="0 0 92 46" fill="none" aria-hidden="true">
+        <path d="M14 34 L46 12 L78 34" stroke="oklch(74% 0.09 82 / 0.55)" stroke-width="1"/>
+        <path d="M14 34 L78 34" stroke="oklch(78% 0 0 / 0.16)" stroke-width="1"/>
+        <circle cx="14" cy="34" r="4" fill="oklch(84% 0.19 80.46)"/>
+        <circle cx="46" cy="12" r="5" fill="oklch(91% 0 0)"/>
+        <circle cx="78" cy="34" r="4" fill="oklch(74% 0.09 82 / 0.8)"/>
+      </svg>
+      <h1 class="title">Open <span class="nexus">Nexus</span></h1>
+      <div class="rule"></div>
+      <p class="subtitle">Platform — onboarding per lo sviluppatore</p>
+      <p class="stack">Astro · React · TypeScript · <b>FastAPI</b> · 30–40 min</p>
+      <p class="meta">v0.1 · rev 2026-11-30 · contesto tecnico, non authority · le decisioni restano Owner / Peer</p>
+      <p class="hint">→ / spazio per avanzare · ← indietro · F full screen</p>
+    </section>
+
+    <!-- ============ 01 · IL NEXUS ============ -->
+    <section class="slide" id="s-nexus">
+      <div class="kicker">01 · Open Nexus</div>
+      <h1>Dove il disperso diventa<br>conoscenza navigabile</h1>
+      <div class="body-area">
+        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:40px; align-items:center;">
+          <div>
+            <p class="lead">Open Nexus raccoglie informazioni sparse — <strong>documenti, conversazioni, persone, processi, eventi</strong> — le trasforma in <em>stato navigabile</em> e lo proietta per <strong>utenti e agenti</strong>.</p>
+            <p class="lead" style="margin-top:18px;">Il nome dice il prodotto: un <em>nexus</em> — il punto di connessione in cui entità, relazioni ed eventi smettono di essere frammenti e diventano qualcosa su cui lavorare.</p>
+          </div>
+          <div class="panel muted">
+            <h3>Non è</h3>
+            <ul class="rule-list" style="font-size:13.5px;">
+              <li><span class="n">—</span><span>un'app CRUD con UI carina</span></li>
+              <li><span class="n">—</span><span>un rifacimento architetturale “mentre ci sei”</span></li>
+              <li><span class="n">—</span><span>un prodotto da mercato generico — i verticali sono storia a parte</span></li>
+              <li><span class="n">—</span><span>un posto dove l’autorità si infersce: qui si <strong>dichiara</strong>, sempre</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+    <!-- ============ 02 · IL STACK ============ -->
+    <section class="slide" id="s-stack">
+      <div class="kicker">02 · Il stack</div>
+      <h1>Parliamo di stack</h1>
+      <div class="body-area">
+        <div class="stack-wrap">
+          <div class="bands">
+            <div class="band experience">
+              <div class="b-name">EXPERIENCE</div>
+              <div class="b-desc"><b>Roy</b> — Astro + React (TypeScript), interfaccia utente, renderizza PageData &nbsp;·&nbsp; <b>Super Agent</b> — producer in parallelo, artefatti verificabili</div>
+            </div>
+            <div class="band">
+              <div class="b-name">API</div>
+              <div class="b-desc"><b>FastAPI</b> (async) · contratto <b>OpenAPI</b> · envelope di errore uniforme</div>
+            </div>
+            <div class="band">
+              <div class="b-name">DATA</div>
+              <div class="b-desc"><b>PostgreSQL</b> (asyncpg) · <b>S3</b> / MinIO locale (boto3) — oggetti, asset, receipt</div>
+            </div>
+            <div class="band foundation">
+              <div class="b-name">FOUNDATION</div>
+              <div class="b-desc">contratti application · pagine · content — produce <b>PageData</b></div>
+            </div>
+            <div class="band sources">
+              <div class="b-name">SOURCES</div>
+              <div class="b-desc">documenti · web · conversazioni · sistemi esterni</div>
+            </div>
+          </div>
+          <div class="control-plane">
+            <div class="l-name">CONTROL PLANE</div>
+            <div class="l-desc">CLI + Project Management — orchestrazione · receipt · gate Git</div>
+            <div class="note">Non lo tocchi, ma ne vedrai gli artefatti in review.</div>
+          </div>
+        </div>
+        <div class="stack-caption">Il runtime legge da database e storage — mai dal repository.</div>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+    <!-- ============ 03 · PAGE DATA ============ -->
+    <section class="slide" id="s-pagedata">
+      <div class="kicker">03 · PageData</div>
+      <h1>Il linguaggio delle knowledge experience</h1>
+      <div class="body-area">
+        <div class="duo-cards">
+          <div class="statement">
+            <div class="s-quote">“PageData è il linguaggio delle knowledge experience.”</div>
+            <div class="s-body">Il frontend renderizza <b>PageData</b>, non “JSON dell’API”. Chi progetta una proiezione progetta PageData.</div>
+          </div>
+          <div class="statement">
+            <div class="s-quote">“Il runtime non osserva mai il repository direttamente.”</div>
+            <div class="s-body">Il backend legge da <b>database e storage</b>, non da sorgente. Il repo è il codice dei contratti, non il contenuto.</div>
+          </div>
+        </div>
+        <div class="flowline">STATO &nbsp;→&nbsp; <b>PAGE DATA</b> &nbsp;→&nbsp; PROIEZIONI &nbsp;(Roy · agenti)</div>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+    <!-- ============ 04 · ROY & SUPER AGENT ============ -->
+    <section class="slide" id="s-faces">
+      <div class="kicker">04 · I due volti</div>
+      <h1>Chi consuma la piattaforma</h1>
+      <div class="body-area">
+        <div class="duo-cards">
+          <div class="face roy">
+            <div class="f-head">
+              <div class="f-name">Roy</div>
+              <span class="tag">la tua lane</span>
+            </div>
+            <div class="f-body">L’interfaccia per l’utente: conversazione, proiezioni, stato di interazione. Costruita in <b>Astro + React</b>, parla col backend solo via OpenAPI. È il volto umano del nexus.</div>
+          </div>
+          <div class="face">
+            <div class="f-head">
+              <div class="f-name">Super Agent</div>
+              <span class="tag patina">Lab — non il tuo scope</span>
+            </div>
+            <div class="f-body">Producer/worker in parallelo a Roy: produce <b>artefatti verificabili</b> — ricostruzione, confronto, receipt. Oggi: esperimento nel Lab, ricostruzione dimostrata (n=1).</div>
+          </div>
+        </div>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+    <!-- ============ 05 · LANE ============ -->
+    <section class="slide" id="s-lane">
+      <div class="kicker">05 · La tua lane</div>
+      <h1>Dove si potrebbe intervenire</h1>
+      <div class="body-area">
+        <div class="grid" style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;">
+          <div class="panel" style="border-top:2px solid var(--gold-deep);">
+            <h3>Zona di intervento</h3>
+            <ul class="rule-list" style="font-size:14.5px;">
+              <li><span class="n">◆</span><span><strong>Assistant (Roy)</strong> — UX, proiezioni consumer, rendering delle risposte, stato di interazione</span></li>
+              <li><span class="n">◆</span><span><strong>Backend</strong> — endpoint API, persistenza, storage adapter, migrations</span></li>
+            </ul>
+          </div>
+          <div class="panel dashed muted">
+            <h3>Fuori zona <span class="tag patina">solo con escalation</span></h3>
+            <ul class="rule-list" style="font-size:14.5px;">
+              <li><span class="n">◇</span><span><strong>Kernel Foundation</strong> — path protetti: solo RFC + gate Owner</span></li>
+              <li><span class="n">◇</span><span><strong>Autorità agenti</strong> — dispatch, release, promotion</span></li>
+              <li><span class="n">◇</span><span><strong>Contratti cross-progetto</strong> — un contratto nuovo è un’escalation con decisione minima, non una PR</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+    <!-- ============ 06 · IL MODELLO DI LAVORO ============ -->
+    <section class="slide" id="s-modello">
+      <div class="kicker">06 · Il modello di lavoro</div>
+      <h1>In coppia con agenti, con regole semplici</h1>
+      <div class="body-area">
+        <ul class="rule-list" style="font-size:14.5px;">
+          <li><span class="n">01</span><span><strong>Un writer per branch</strong> — umano o agente, ma uno.</span></li>
+          <li><span class="n">02</span><span><strong>Ogni mutazione ha uno scope</strong> — path esatti o zona semantica dichiarata.</span></li>
+          <li><span class="n">03</span><span><strong>Ogni consegna ha evidenza</strong> — test + (se agent-driven) receipt.</span></li>
+          <li><span class="n">04</span><span><strong>Le decisioni non sono codice</strong> — kernel, cross-lane, contratto nuovo: STOP + decisione minima.</span></li>
+          <li><span class="n">05</span><span><strong>Git preserva</strong> — storia append-only, mai riscritta.</span></li>
+        </ul>
+        <div class="chain">
+          <div class="node">TEST VERDI</div>
+          <div class="neq">≠</div>
+          <div class="node">WIRED</div>
+          <div class="neq">≠</div>
+          <div class="node">FEATURE</div>
+          <div class="neq">≠</div>
+          <div class="node last">RUNTIME VERIFICATO</div>
+        </div>
+        <div class="chain-caption">Ogni anello va dimostrato, non inferito.</div>
+        <div class="quote">“Tu chiedi il receipt all’agente come l’agente chiede i test a te.” <span class="mono" style="font-style:normal; font-size:11.5px; color:var(--faint);">&nbsp;·&nbsp; invarianze, code STOP ed escalation complete: documento §1 e §9</span></div>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+    <!-- ============ 07 · STATO ATTUALE ============ -->
+    <section class="slide" id="s-stato">
+      <div class="kicker">07 · Stato — novembre 2026</div>
+      <h1>Osservato, non assunto</h1>
+      <div class="body-area" style="justify-content:flex-start; margin-top:4px;">
+        <table>
+          <tr><th>Area</th><th>Stato</th><th>Implicazione per te</th></tr>
+          <tr><td><strong>Foundation</strong></td><td>0.8.2 in closure; <span class="mono" style="color:var(--patina-text);">v0.9.0 divergente — non da usare</span></td><td>ti basi su 0.8.2/master misurato; mai su 0.9.0</td></tr>
+          <tr><td><strong>Backend</strong></td><td>direzione stack decisa, nessun blocco aperto</td><td>puoi partire subito</td></tr>
+          <tr><td><strong>Assistant (Roy)</strong></td><td>prototype; item base aperti (system prompt, storage, nomi, .env)</td><td>sono le tue prime task</td></tr>
+          <tr><td><strong>Super Agent</strong></td><td>Lab; esperimento di ricostruzione dimostrato (n=1)</td><td>contesto, non il tuo scope</td></tr>
+          <tr><td><strong>Macchine</strong></td><td>Mac = execution host (in riconciliazione); Debian = clone puliti (<span class="mono">~/prod-new/</span>)</td><td>chiedi quale è la tua execution machine prima di iniziare</td></tr>
+        </table>
+        <pre class="code" style="margin-top:16px;">
+<span class="c"># protocollo di acquisizione — su checkout pulito dedicato</span>
+git fetch origin "refs/heads/&lt;BRANCH&gt;:refs/remotes/origin/&lt;BRANCH&gt;"
+git merge --ff-only "refs/remotes/origin/&lt;BRANCH&gt;"
+<span class="c"># se non è fast-forward: STOP, non forzare, segnala</span></pre>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+    <!-- ============ 08 · PRIME TASK ============ -->
+    <section class="slide" id="s-task">
+      <div class="kicker">08 · Prime task</div>
+      <h1>Cinque, in ordine</h1>
+      <p class="sub" style="margin-bottom:6px;">Ogni task: <span class="mono" style="color:var(--gold); font-size:13px;">scope → implementazione → verifica → receipt</span>. Nessuna task senza scope; nessuna consegna senza verifica.</p>
+      <div class="body-area" style="justify-content:flex-start;">
+        <div class="task">
+          <span class="t-id">T1</span>
+          <span class="t-name">System prompt da storage</span>
+          <span class="t-desc">FastAPI: <span class="mono">GET /v1/assistant/system-prompt</span> da S3 via boto3 + client Roy. Il prompt è un artefatto: identificatore + digest <span class="mono">SHA-256</span>.</span>
+        </div>
+        <div class="task">
+          <span class="t-id">T2</span>
+          <span class="t-name">Storage cleanup <span class="tag ink">GATED</span></span>
+          <span class="t-desc">Parte solo con allowlist esplicita dei key (dispatch). Delete esplicito + verifica post: <span class="mono">HeadObject → 404 atteso</span>. Receipt: key cancellate, digest prima/dopo.</span>
+        </div>
+        <div class="task">
+          <span class="t-id">T3</span>
+          <span class="t-name">Nomi leggibili da receipt</span>
+          <span class="t-desc">Da ID opachi a nome umano, ricostruito dai dati del receipt. React (Astro): rendering del nome nel contesto Roy.</span>
+        </div>
+        <div class="task">
+          <span class="t-id">T4</span>
+          <span class="t-name">Compatibilità .env</span>
+          <span class="t-desc">Contratto locale documentato: variabili, formati, preload senza rompere FastAPI né Astro/React. <span class="mono">.env.example</span> nel repo, senza valori.</span>
+        </div>
+        <div class="task">
+          <span class="t-id">T5</span>
+          <span class="t-name">Riconciliazione superficie API di Roy</span>
+          <span class="t-desc">API route locali nel frontend → endpoint FastAPI con OpenAPI stabile. Deliverable: <b style="color:var(--champagne); font-weight:600;">mappa endpoint (mantenere/migrare/ritirare) + piano, prima di toccare codice</b>.</span>
+        </div>
+        <div class="task-note"><b>Dopo T1–T5 la tua lane è operativa.</b> Le task successive vengono da backlog e dispatch — non da intuizione.</div>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+    <!-- ============ CHIUSURA ============ -->
+    <section class="slide" id="s-chiusura">
+      <div class="kicker">09 · Chiusura</div>
+      <h1>Se ricordi una cosa</h1>
+      <div class="body-area">
+        <div class="triad">
+          <div class="t"><span class="n">—</span>misura prima di agire</div>
+          <div class="t"><span class="n">—</span>dichiara lo scope</div>
+          <div class="t"><span class="n">—</span>consegna con evidenza</div>
+        </div>
+        <div class="closing-grid">
+          <div class="panel">
+            <h3>Dove trovare</h3>
+            <p>Documento onboarding completo: <span class="mono">docs/onboarding/</span> in repo + Nexus Lab → Documents (Drive). Vocabolario e regole: §6–§9 del documento.</p>
+          </div>
+          <div class="panel">
+            <h3>Prima domanda</h3>
+            <p>Quale è la tua execution machine? <span class="mono">Mac</span> (in riconciliazione) o <span class="mono">Debian ~/prod-new/</span> — prima di toccare un checkout.</p>
+          </div>
+        </div>
+        <div class="big-ask">Domande?</div>
+      </div>
+      <div class="chrome"><span>Open Nexus — Onboarding tecnico</span><span></span></div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var i = 0;
+  var progress = document.getElementById('progress');
+  var counters = Array.prototype.slice.call(document.querySelectorAll('.chrome span:last-child'));
+
+  function show(n){
+    i = Math.max(0, Math.min(total - 1, n));
+    slides.forEach(function(s, k){
+      var active = (k === i);
+      s.classList.toggle('active', active);
+      s.setAttribute('aria-hidden', String(!active));
+    });
+    var label = String(i + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    counters.forEach(function(c){ c.textContent = label; });
+    progress.style.width = (((i + 1) / total) * 100) + '%';
+  }
+  function next(){ show(i + 1); }
+  function prev(){ show(i - 1); }
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter'){
+      e.preventDefault(); next();
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace'){
+      e.preventDefault(); prev();
+    } else if (k === 'Home'){ e.preventDefault(); show(0); }
+    else if (k === 'End'){ e.preventDefault(); show(total - 1); }
+    else if (k === 'f' || k === 'F'){
+      if (document.fullscreenElement) { document.exitFullscreen(); }
+      else { document.documentElement.requestFullscreen().catch(function(){}); }
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    if (e.clientX < window.innerWidth * 0.22) { prev(); } else { next(); }
+  });
+
+  var stage = document.getElementById('stage');
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+  show(0);
+})();
+</script>
+</body>
+</html>
